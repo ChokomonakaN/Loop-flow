@@ -474,19 +474,20 @@
       display: flex;
     }
 
-    /* コンパクト・ユーティリティ行（再生速度ピル ＋ スリープタイマーピル） */
+    /* コンパクト・ユーティリティ行（再生速度ピル ＋ スリープタイマーピル ＋ 範囲ピル） */
     .utility-row {
       margin-top: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: nowrap;
     }
     .util-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
+      gap: 5px;
+      padding: 6px 12px;
       border-radius: 9999px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -494,6 +495,7 @@
       font-weight: 600;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
       transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.1s ease;
     }
     .util-pill:active {
@@ -895,6 +897,22 @@
       font-size: 12px;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .track-trim-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      line-height: 1.2;
     }
 
     /* 右側アクション（通常モード：•••• / 編集モード：↑↓削除） */
@@ -1027,7 +1045,7 @@
       font-weight: 700;
     }
 
-    /* ボトムシート（タイマー / トラック操作） */
+    /* ボトムシート（タイマー / トラック操作 / トリミング） */
     .bottom-sheet {
       width: 100%;
       max-width: 480px;
@@ -1221,6 +1239,171 @@
     }
     .timer-cancel-btn.visible {
       display: block;
+    }
+
+    /* ===== 再生範囲（トリミング）設定ボトムシート ===== */
+    .trim-track-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: -8px;
+      margin-bottom: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .trim-preview-wrap {
+      margin-bottom: 14px;
+    }
+    .trim-preview-bar {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    .trim-preview-active {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--accent-grad);
+      border-radius: 9999px;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+    }
+    .trim-preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .trim-preview-eff {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .trim-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .trim-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .trim-card-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .trim-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--accent-cyan);
+      letter-spacing: 0.04em;
+    }
+    .trim-time-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      font-variant-numeric: tabular-nums;
+    }
+    .trim-now-btn {
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+    }
+    .trim-now-btn:active {
+      background: rgba(34, 211, 238, 0.2);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+    .trim-now-btn:disabled {
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .trim-nudge-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .trim-nudge-btn {
+      padding: 6px 0;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+    .trim-nudge-btn:active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .trim-audition-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .trim-audition-btn {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      color: var(--accent-cyan);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .trim-audition-btn:active {
+      background: rgba(34, 211, 238, 0.22);
+    }
+
+    .trim-footer-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+    }
+    .trim-reset-btn {
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .trim-save-btn {
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: var(--accent-grad);
+      color: #06090f;
+      font-size: 13.5px;
+      font-weight: 700;
     }
 
     /* トラックアクションシート */
@@ -1418,7 +1601,7 @@
         </button>
       </div>
 
-      <!-- コンパクト・ユーティリティ行（再生速度 ＋ タイマー） -->
+      <!-- コンパクト・ユーティリティ行（再生速度 ＋ タイマー ＋ 再生範囲） -->
       <div class="utility-row">
         <button id="speedPill" type="button" class="util-pill" title="再生速度を切替">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1432,6 +1615,11 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
           <span id="timerLabel">タイマー</span>
+        </button>
+
+        <button id="trimPill" type="button" class="util-pill" title="再生範囲を設定（トリミング）">
+          <span aria-hidden="true">✂</span>
+          <span id="trimLabel">範囲</span>
         </button>
       </div>
     </section>
@@ -1518,6 +1706,80 @@
     </div>
   </div>
 
+  <!-- 再生範囲（トリミング）設定ボトムシート -->
+  <div id="trimModal" class="modal-backdrop bottom">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-grabber" style="margin-top:0;"></div>
+      <div class="sheet-header">
+        <div class="sheet-title">再生範囲を設定（トリミング）</div>
+        <button id="trimCloseBtn" type="button" class="sheet-close-btn">閉じる</button>
+      </div>
+      <div id="trimTrackName" class="trim-track-name">トラック名</div>
+
+      <!-- 有効区間プレビューバー -->
+      <div class="trim-preview-wrap">
+        <div class="trim-preview-bar">
+          <div id="trimPreviewActive" class="trim-preview-active"></div>
+        </div>
+        <div class="trim-preview-meta">
+          <span>0:00</span>
+          <span id="trimEffectiveLabel" class="trim-preview-eff">再生時間: 0:00</span>
+          <span id="trimTotalDurLabel">0:00</span>
+        </div>
+      </div>
+
+      <!-- 開始位置（IN） -->
+      <div class="trim-card">
+        <div class="trim-card-head">
+          <div class="trim-card-label">
+            <span class="trim-tag">IN</span>
+            <span>開始位置</span>
+            <span id="trimStartVal" class="trim-time-val">0:00.0</span>
+          </div>
+          <button id="trimSetStartNowBtn" type="button" class="trim-now-btn">現在位置をセット</button>
+        </div>
+        <input id="trimStartSlider" type="range" min="0" max="100" step="0.1" value="0" class="seek-slider" aria-label="開始位置" />
+        <div class="trim-nudge-row">
+          <button type="button" class="trim-nudge-btn" data-target="start" data-delta="-1">-1s</button>
+          <button type="button" class="trim-nudge-btn" data-target="start" data-delta="-0.5">-0.5s</button>
+          <button type="button" class="trim-nudge-btn" data-target="start" data-delta="0.5">+0.5s</button>
+          <button type="button" class="trim-nudge-btn" data-target="start" data-delta="1">+1s</button>
+        </div>
+      </div>
+
+      <!-- 終了位置（OUT） -->
+      <div class="trim-card">
+        <div class="trim-card-head">
+          <div class="trim-card-label">
+            <span class="trim-tag">OUT</span>
+            <span>終了位置</span>
+            <span id="trimEndVal" class="trim-time-val">0:00.0</span>
+          </div>
+          <button id="trimSetEndNowBtn" type="button" class="trim-now-btn">現在位置をセット</button>
+        </div>
+        <input id="trimEndSlider" type="range" min="0" max="100" step="0.1" value="100" class="seek-slider" aria-label="終了位置" />
+        <div class="trim-nudge-row">
+          <button type="button" class="trim-nudge-btn" data-target="end" data-delta="-1">-1s</button>
+          <button type="button" class="trim-nudge-btn" data-target="end" data-delta="-0.5">-0.5s</button>
+          <button type="button" class="trim-nudge-btn" data-target="end" data-delta="0.5">+0.5s</button>
+          <button type="button" class="trim-nudge-btn" data-target="end" data-delta="1">+1s</button>
+        </div>
+      </div>
+
+      <!-- 試聴ボタン -->
+      <div class="trim-audition-row">
+        <button id="trimAuditionStartBtn" type="button" class="trim-audition-btn">▶ 開始から試聴</button>
+        <button id="trimAuditionEndBtn" type="button" class="trim-audition-btn">▶ 終了3秒前から試聴</button>
+      </div>
+
+      <!-- リセット＆保存 -->
+      <div class="trim-footer-row">
+        <button id="trimResetBtn" type="button" class="trim-reset-btn">リセット（全編）</button>
+        <button id="trimSaveBtn" type="button" class="trim-save-btn">保存して適用</button>
+      </div>
+    </div>
+  </div>
+
   <!-- トラック操作ボトムシート（••••ボタン） -->
   <div id="trackActionModal" class="modal-backdrop bottom">
     <div class="bottom-sheet" onclick="event.stopPropagation()">
@@ -1559,6 +1821,7 @@
       const TRACKS_META_BACKUP_KEY = 'loopflow_v2_tracks_meta_backup';
       const SPEEDS = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
       const WHEEL_ITEM_HEIGHT = 44;
+      const MIN_TRIM_GAP = 0.5;
 
       const appShell = document.getElementById('appShell');
       const dropOverlay = document.getElementById('dropOverlay');
@@ -1593,6 +1856,8 @@
       const speedLabel = document.getElementById('speedLabel');
       const timerPill = document.getElementById('timerPill');
       const timerLabel = document.getElementById('timerLabel');
+      const trimPill = document.getElementById('trimPill');
+      const trimLabel = document.getElementById('trimLabel');
 
       const plPlayBtn = document.getElementById('plPlayBtn');
       const plPlayIcon = document.getElementById('plPlayIcon');
@@ -1614,6 +1879,23 @@
       const minWheel = document.getElementById('minWheel');
       const timerStartBtn = document.getElementById('timerStartBtn');
       const timerCancelBtn = document.getElementById('timerCancelBtn');
+
+      const trimModal = document.getElementById('trimModal');
+      const trimCloseBtn = document.getElementById('trimCloseBtn');
+      const trimTrackName = document.getElementById('trimTrackName');
+      const trimPreviewActive = document.getElementById('trimPreviewActive');
+      const trimEffectiveLabel = document.getElementById('trimEffectiveLabel');
+      const trimTotalDurLabel = document.getElementById('trimTotalDurLabel');
+      const trimStartVal = document.getElementById('trimStartVal');
+      const trimEndVal = document.getElementById('trimEndVal');
+      const trimStartSlider = document.getElementById('trimStartSlider');
+      const trimEndSlider = document.getElementById('trimEndSlider');
+      const trimSetStartNowBtn = document.getElementById('trimSetStartNowBtn');
+      const trimSetEndNowBtn = document.getElementById('trimSetEndNowBtn');
+      const trimAuditionStartBtn = document.getElementById('trimAuditionStartBtn');
+      const trimAuditionEndBtn = document.getElementById('trimAuditionEndBtn');
+      const trimResetBtn = document.getElementById('trimResetBtn');
+      const trimSaveBtn = document.getElementById('trimSaveBtn');
 
       const trackActionModal = document.getElementById('trackActionModal');
       const trackActionTitle = document.getElementById('trackActionTitle');
@@ -1652,6 +1934,14 @@
       let sleepEndTime = 0;
       let sleepIntervalId = null;
 
+      // トリミング編集用の一時状態
+      let editingTrimTrackId = null;
+      let editingTrimDur = 0;
+      let editingTrimStart = 0;
+      let editingTrimEnd = 0;
+      let trimWatchTimer = null;
+      let trimBoundaryLockUntil = 0;
+
       let toastTimer = null;
       let dialogResolver = null;
       let lastSavedPosTime = 0;
@@ -1675,6 +1965,20 @@
         return `${m}:${String(s).padStart(2, '0')}`;
       }
 
+      function formatTrimTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00.0';
+        const rounded = Math.round(sec * 10) / 10;
+        const whole = Math.floor(rounded);
+        const dec = Math.round((rounded - whole) * 10);
+        const h = Math.floor(whole / 3600);
+        const m = Math.floor((whole % 3600) / 60);
+        const s = whole % 60;
+        if (h > 0) {
+          return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${dec}`;
+        }
+        return `${m}:${String(s).padStart(2, '0')}.${dec}`;
+      }
+
       function formatPlaylistTotalDuration(sec) {
         const total = Math.max(0, Math.floor(sec || 0));
         const h = Math.floor(total / 3600);
@@ -1694,9 +1998,13 @@
         return parts.length > 1 ? parts.pop().toUpperCase() : 'MEDIA';
       }
 
-      function setSeekFill(percent) {
+      function setSliderFill(sliderEl, percent) {
         const p = Math.max(0, Math.min(100, percent));
-        seekBar.style.background = `linear-gradient(to right, #22d3ee 0%, #3b82f6 ${p}%, rgba(255,255,255,0.14) ${p}%, rgba(255,255,255,0.14) 100%)`;
+        sliderEl.style.background = `linear-gradient(to right, #22d3ee 0%, #3b82f6 ${p}%, rgba(255,255,255,0.14) ${p}%, rgba(255,255,255,0.14) 100%)`;
+      }
+
+      function setSeekFill(percent) {
+        setSliderFill(seekBar, percent);
       }
 
       function getPlaylist(id) {
@@ -1707,6 +2015,98 @@
         const pl = getPlaylist(playingPlaylistId);
         if (!pl || !playingTrackId) return -1;
         return pl.trackIds.indexOf(playingTrackId);
+      }
+
+      // ===== トリミング計算ヘルパー =====
+      function hasTrackTrim(track) {
+        if (!track) return false;
+        const s = Number.isFinite(track.trimStart) ? track.trimStart : 0;
+        const hasStart = s > 0.05;
+        const hasEnd = (track.trimEnd !== null && Number.isFinite(track.trimEnd) && track.duration > 0 && track.trimEnd < track.duration - 0.05);
+        return hasStart || hasEnd;
+      }
+
+      function getTrackTrimRange(track, actualDur = null) {
+        const dur = (Number.isFinite(actualDur) && actualDur > 0)
+          ? actualDur
+          : ((track && Number.isFinite(track.duration) && track.duration > 0) ? track.duration : 0);
+        if (!track || dur <= 0) {
+          return { start: 0, end: dur, duration: dur, active: false };
+        }
+        let start = (Number.isFinite(track.trimStart) && track.trimStart > 0) ? track.trimStart : 0;
+        let end = (track.trimEnd !== null && Number.isFinite(track.trimEnd) && track.trimEnd > 0)
+          ? Math.min(dur, track.trimEnd)
+          : dur;
+        if (start > dur - MIN_TRIM_GAP) start = Math.max(0, dur - MIN_TRIM_GAP);
+        if (end < start + MIN_TRIM_GAP) end = Math.min(dur, start + MIN_TRIM_GAP);
+        const active = (start > 0.05) || (end < dur - 0.05);
+        return { start, end, duration: dur, active };
+      }
+
+      function getEffectiveDuration(track) {
+        if (!track || !Number.isFinite(track.duration) || track.duration <= 0) return 0;
+        const r = getTrackTrimRange(track, track.duration);
+        return Math.max(0, r.end - r.start);
+      }
+
+      function updateTrimPill() {
+        const track = playingTrackId ? tracksMap.get(playingTrackId) : null;
+        if (!track) {
+          trimPill.classList.remove('active');
+          trimLabel.textContent = '範囲';
+          return;
+        }
+        const r = getTrackTrimRange(track, Number.isFinite(mediaPlayer.duration) && mediaPlayer.duration > 0 ? mediaPlayer.duration : track.duration);
+        if (r.active) {
+          trimPill.classList.add('active');
+          trimLabel.textContent = `${formatTrackTime(r.start)}-${formatTrackTime(r.end)}`;
+        } else {
+          trimPill.classList.remove('active');
+          trimLabel.textContent = '範囲';
+        }
+      }
+
+      // ===== 再生中の終了位置（trimEnd）高精度監視 =====
+      function checkTrimEndBoundary() {
+        if (!playingTrackId || mediaPlayer.paused || isSeeking) return;
+        const now = performance.now();
+        if (now < trimBoundaryLockUntil) return;
+
+        const track = tracksMap.get(playingTrackId);
+        if (!track) return;
+        const dur = Number.isFinite(mediaPlayer.duration) && mediaPlayer.duration > 0 ? mediaPlayer.duration : track.duration;
+        if (!dur || dur <= 0) return;
+
+        const r = getTrackTrimRange(track, dur);
+        if (!r.active) return;
+
+        // trimEnd 到達判定（再生速度を考慮してわずかに手前で確実に捕捉）
+        const margin = Math.min(0.18, 0.06 * (mediaPlayer.playbackRate || 1));
+        if (mediaPlayer.currentTime >= r.end - margin) {
+          trimBoundaryLockUntil = now + 260;
+          if (loopMode === 'one') {
+            try {
+              mediaPlayer.currentTime = r.start;
+            } catch (_) {}
+            if (mediaPlayer.paused) {
+              playMedia();
+            }
+          } else {
+            playNext(true);
+          }
+        }
+      }
+
+      function startTrimWatcher() {
+        if (trimWatchTimer !== null) return;
+        trimWatchTimer = setInterval(checkTrimEndBoundary, 60);
+      }
+
+      function stopTrimWatcher() {
+        if (trimWatchTimer !== null) {
+          clearInterval(trimWatchTimer);
+          trimWatchTimer = null;
+        }
       }
 
       function openDialog({ title, message = '', showInput = false, defaultValue = '', confirmText = 'OK', danger = false }) {
@@ -1913,6 +2313,8 @@
             ext: t.ext,
             duration: t.duration || 0,
             thumbnail: t.thumbnail || null,
+            trimStart: Number.isFinite(t.trimStart) ? t.trimStart : 0,
+            trimEnd: (t.trimEnd !== null && Number.isFinite(t.trimEnd)) ? t.trimEnd : null,
           });
         });
         return list;
@@ -1921,7 +2323,6 @@
       async function dbSaveTracksMeta() {
         const list = serializeTracksMeta();
         try {
-          // サムネイル無しの軽量バックアップをlocalStorageへ保存
           const lite = list.map(t => ({ ...t, thumbnail: null }));
           localStorage.setItem(TRACKS_META_BACKUP_KEY, JSON.stringify(lite));
         } catch (_) {}
@@ -1933,7 +2334,6 @@
         const activeDb = await ensureDB();
         if (!activeDb) return false;
 
-        // iOS Safari / WKWebView 互換のため ArrayBuffer 変換を優先（失敗時・超大容量時は Blob にフォールバック）
         let record = { ...trackObj };
         const MAX_AB_SIZE = 120 * 1024 * 1024;
         if (file && file.size <= MAX_AB_SIZE && typeof file.arrayBuffer === 'function') {
@@ -1963,7 +2363,6 @@
 
         let ok = await writeOnce(record);
         if (!ok && record.data && file) {
-          // ArrayBuffer書き込みに失敗した場合のみBlobで再試行
           ok = await writeOnce({ ...trackObj, blob: file });
         }
         return ok;
@@ -2311,12 +2710,13 @@
             ext,
             duration: meta.duration,
             thumbnail,
+            trimStart: 0,
+            trimEnd: null,
           };
           tracksMap.set(id, trackObj);
           targetPl.trackIds.push(id);
           if (!firstAddedId) firstAddedId = id;
 
-          // 1ファイルごとに即座に永続保存
           await dbPutTrack(trackObj, file);
           await dbSaveTracksMeta();
           await dbSavePlaylists();
@@ -2349,11 +2749,13 @@
         playingPlaylistId = playlistId;
         playingTrackId = trackId;
         restoredSeekTime = initialSeek > 0 ? initialSeek : 0;
+        trimBoundaryLockUntil = 0;
         saveSettings();
 
+        const r = getTrackTrimRange(track);
         mediaPlayer.src = url;
         mediaPlayer.playbackRate = SPEEDS[speedIndex];
-        mediaPlayer.loop = (loopMode === 'one');
+        mediaPlayer.loop = (loopMode === 'one' && !r.active);
         mediaPlayer.load();
 
         currentTrackTitle.textContent = track.name;
@@ -2364,6 +2766,7 @@
 
         updateAmbientArt(track);
         updateVideoStageMode();
+        updateTrimPill();
         updateMediaSession(track, pl.name);
         renderPlaylistHeader();
         renderTrackList();
@@ -2422,6 +2825,14 @@
           return;
         }
         try {
+          const track = tracksMap.get(playingTrackId);
+          const dur = Number.isFinite(mediaPlayer.duration) && mediaPlayer.duration > 0 ? mediaPlayer.duration : (track ? track.duration : 0);
+          if (track && dur > 0) {
+            const r = getTrackTrimRange(track, dur);
+            if (r.active && (mediaPlayer.currentTime < r.start - 0.1 || mediaPlayer.currentTime >= r.end - 0.08)) {
+              try { mediaPlayer.currentTime = r.start; } catch (_) {}
+            }
+          }
           await mediaPlayer.play();
           updatePlayUI(true);
         } catch (_) {
@@ -2449,6 +2860,11 @@
 
       function updatePlayUI(playing) {
         isPlaying = playing;
+        if (playing) {
+          startTrimWatcher();
+        } else {
+          stopTrimWatcher();
+        }
         playIcon.style.display = playing ? 'none' : 'block';
         pauseIcon.style.display = playing ? 'block' : 'none';
         vizBars.classList.toggle('paused', !playing);
@@ -2483,6 +2899,7 @@
         currentTimeEl.textContent = '0:00';
         totalTimeEl.textContent = '0:00';
         updateVideoStageMode();
+        updateTrimPill();
         updatePlayUI(false);
         saveSettings();
       }
@@ -2492,7 +2909,10 @@
         if (!pl || pl.trackIds.length === 0) return;
 
         if (fromEnded && loopMode === 'one') {
-          mediaPlayer.currentTime = 0;
+          const track = playingTrackId ? tracksMap.get(playingTrackId) : null;
+          const dur = Number.isFinite(mediaPlayer.duration) && mediaPlayer.duration > 0 ? mediaPlayer.duration : (track ? track.duration : 0);
+          const r = getTrackTrimRange(track, dur);
+          mediaPlayer.currentTime = r.start;
           playMedia();
           return;
         }
@@ -2517,8 +2937,11 @@
       function playPrev() {
         const pl = getPlaylist(playingPlaylistId);
         if (!pl || pl.trackIds.length === 0) return;
-        if (mediaPlayer.currentTime > 3) {
-          mediaPlayer.currentTime = 0;
+        const track = playingTrackId ? tracksMap.get(playingTrackId) : null;
+        const dur = Number.isFinite(mediaPlayer.duration) && mediaPlayer.duration > 0 ? mediaPlayer.duration : (track ? track.duration : 0);
+        const r = getTrackTrimRange(track, dur);
+        if (mediaPlayer.currentTime > r.start + 3) {
+          mediaPlayer.currentTime = r.start;
           return;
         }
         const idx = getPlayingIndex();
@@ -2568,10 +2991,14 @@
       function syncTransportStates() {
         shuffleBtn.classList.toggle('active', isShuffle);
 
+        const curTrack = playingTrackId ? tracksMap.get(playingTrackId) : null;
+        const curTrimActive = curTrack ? getTrackTrimRange(curTrack).active : false;
+
         if (loopMode === 'one') {
           loopBtn.classList.add('active');
           loopOneBadge.classList.add('visible');
-          mediaPlayer.loop = true;
+          // トリミング有効時はネイティブloopを切ってtrimEnd監視でシームレスにtrimStartへ戻す
+          mediaPlayer.loop = !curTrimActive;
         } else if (loopMode === 'all') {
           loopBtn.classList.add('active');
           loopOneBadge.classList.remove('visible');
@@ -2604,7 +3031,7 @@
         let totalSec = 0;
         pl.trackIds.forEach(id => {
           const t = tracksMap.get(id);
-          if (t && Number.isFinite(t.duration)) totalSec += t.duration;
+          if (t) totalSec += getEffectiveDuration(t);
         });
         plSubtitle.textContent = `${pl.trackIds.length}件のアイテム  ${formatPlaylistTotalDuration(totalSec)}`;
 
@@ -2759,7 +3186,15 @@
           titleEl.textContent = track.name;
           const durEl = document.createElement('div');
           durEl.className = 'track-duration';
-          durEl.textContent = formatTrackTime(track.duration);
+          const effDur = getEffectiveDuration(track);
+          durEl.textContent = formatTrackTime(effDur);
+          if (hasTrackTrim(track)) {
+            const badge = document.createElement('span');
+            badge.className = 'track-trim-badge';
+            badge.textContent = '✂';
+            badge.title = '再生範囲を設定済み';
+            durEl.appendChild(badge);
+          }
           meta.appendChild(titleEl);
           meta.appendChild(durEl);
           row.appendChild(meta);
@@ -2857,11 +3292,158 @@
         renderPopover();
       }
 
+      // ===== 再生範囲（トリミング）モーダル制御 =====
+      function renderTrimModalUI() {
+        const dur = editingTrimDur > 0 ? editingTrimDur : 1;
+        const sPct = (editingTrimStart / dur) * 100;
+        const ePct = (editingTrimEnd / dur) * 100;
+
+        trimPreviewActive.style.left = `${Math.max(0, Math.min(100, sPct))}%`;
+        trimPreviewActive.style.width = `${Math.max(0.5, Math.min(100, ePct - sPct))}%`;
+
+        trimStartVal.textContent = formatTrimTime(editingTrimStart);
+        trimEndVal.textContent = formatTrimTime(editingTrimEnd);
+        trimEffectiveLabel.textContent = `再生時間: ${formatTrackTime(Math.max(0, editingTrimEnd - editingTrimStart))}`;
+        trimTotalDurLabel.textContent = formatTrackTime(editingTrimDur);
+
+        trimStartSlider.max = String(editingTrimDur);
+        trimEndSlider.max = String(editingTrimDur);
+        trimStartSlider.value = String(editingTrimStart);
+        trimEndSlider.value = String(editingTrimEnd);
+        setSliderFill(trimStartSlider, sPct);
+        setSliderFill(trimEndSlider, ePct);
+      }
+
+      function clampTrimValues(changedSide) {
+        const dur = editingTrimDur;
+        if (dur <= 0) {
+          editingTrimStart = 0;
+          editingTrimEnd = 0;
+          return;
+        }
+        const gap = Math.min(MIN_TRIM_GAP, dur);
+        editingTrimStart = Math.max(0, Math.min(dur - gap, Math.round(editingTrimStart * 10) / 10));
+        editingTrimEnd = Math.max(gap, Math.min(dur, Math.round(editingTrimEnd * 10) / 10));
+
+        if (changedSide === 'start' && editingTrimStart > editingTrimEnd - gap) {
+          editingTrimEnd = Math.min(dur, Math.round((editingTrimStart + gap) * 10) / 10);
+          if (editingTrimStart > editingTrimEnd - gap) {
+            editingTrimStart = Math.max(0, Math.round((editingTrimEnd - gap) * 10) / 10);
+          }
+        } else if (changedSide === 'end' && editingTrimEnd < editingTrimStart + gap) {
+          editingTrimStart = Math.max(0, Math.round((editingTrimEnd - gap) * 10) / 10);
+          if (editingTrimEnd < editingTrimStart + gap) {
+            editingTrimEnd = Math.min(dur, Math.round((editingTrimStart + gap) * 10) / 10);
+          }
+        }
+      }
+
+      function openTrimModal(trackId) {
+        const track = tracksMap.get(trackId);
+        if (!track) {
+          showToast('先に曲を選択してください');
+          return;
+        }
+        const isCurrent = (track.id === playingTrackId);
+        const dur = (isCurrent && Number.isFinite(mediaPlayer.duration) && mediaPlayer.duration > 0)
+          ? mediaPlayer.duration
+          : track.duration;
+
+        if (!dur || dur <= 0) {
+          showToast('この曲の長さを取得できていません。一度再生してください');
+          return;
+        }
+
+        if (track.duration !== dur && dur > 0) {
+          track.duration = dur;
+        }
+
+        editingTrimTrackId = track.id;
+        editingTrimDur = Math.round(dur * 10) / 10;
+        const r = getTrackTrimRange(track, editingTrimDur);
+        editingTrimStart = Math.round(r.start * 10) / 10;
+        editingTrimEnd = Math.round(r.end * 10) / 10;
+        clampTrimValues('start');
+
+        trimTrackName.textContent = track.name;
+        trimSetStartNowBtn.disabled = !isCurrent;
+        trimSetEndNowBtn.disabled = !isCurrent;
+
+        renderTrimModalUI();
+        trimModal.classList.add('open');
+      }
+
+      function closeTrimModal() {
+        trimModal.classList.remove('open');
+        editingTrimTrackId = null;
+      }
+
+      async function auditionTrimAt(targetSec) {
+        if (!editingTrimTrackId) return;
+        const track = tracksMap.get(editingTrimTrackId);
+        if (!track) return;
+
+        // 別の曲を編集中なら現在の表示リストまたは所属リストから読み込んで試聴
+        if (playingTrackId !== editingTrimTrackId) {
+          let targetPlId = viewingPlaylistId;
+          const vPl = getPlaylist(viewingPlaylistId);
+          if (!vPl || !vPl.trackIds.includes(editingTrimTrackId)) {
+            const owner = playlists.find(p => p.trackIds.includes(editingTrimTrackId));
+            if (owner) targetPlId = owner.id;
+          }
+          await loadTrack(targetPlId, editingTrimTrackId, true, targetSec);
+          trimSetStartNowBtn.disabled = false;
+          trimSetEndNowBtn.disabled = false;
+          return;
+        }
+
+        try {
+          mediaPlayer.currentTime = Math.max(0, Math.min(editingTrimDur, targetSec));
+        } catch (_) {}
+        await playMedia();
+      }
+
+      async function saveTrimModal() {
+        if (!editingTrimTrackId) return;
+        const track = tracksMap.get(editingTrimTrackId);
+        if (!track) return;
+
+        const isFull = (editingTrimStart <= 0.05) && (editingTrimEnd >= editingTrimDur - 0.05);
+        track.trimStart = isFull ? 0 : editingTrimStart;
+        track.trimEnd = isFull ? null : editingTrimEnd;
+
+        await dbSaveTracksMeta();
+
+        if (playingTrackId === track.id) {
+          syncTransportStates();
+          updateTrimPill();
+          const r = getTrackTrimRange(track, editingTrimDur);
+          if (r.active && (mediaPlayer.currentTime < r.start || mediaPlayer.currentTime >= r.end)) {
+            try { mediaPlayer.currentTime = r.start; } catch (_) {}
+          }
+        }
+
+        renderPlaylistHeader();
+        renderTrackList();
+        closeTrimModal();
+        showToast(isFull ? '再生範囲を全編にリセットしました' : `再生範囲を ${formatTrackTime(track.trimStart)} - ${formatTrackTime(track.trimEnd ?? editingTrimDur)} に設定しました`);
+      }
+
       function openTrackActionSheet(playlistId, idx, track) {
         const pl = getPlaylist(playlistId);
         if (!pl) return;
         trackActionTitle.textContent = track.name;
         trackActionList.innerHTML = '';
+
+        const trimBtn = document.createElement('button');
+        trimBtn.type = 'button';
+        trimBtn.className = 'action-row-btn';
+        trimBtn.textContent = '✂ 再生範囲を設定（トリミング）';
+        trimBtn.addEventListener('click', () => {
+          trackActionModal.classList.remove('open');
+          openTrimModal(track.id);
+        });
+        trackActionList.appendChild(trimBtn);
 
         const addToOtherBtn = document.createElement('button');
         addToOtherBtn.type = 'button';
@@ -3309,6 +3891,75 @@
         showToast(`再生速度: ${SPEEDS[speedIndex]}x`);
       });
 
+      trimPill.addEventListener('click', () => {
+        if (!playingTrackId) {
+          showToast('先に曲を追加・選択してください');
+          return;
+        }
+        openTrimModal(playingTrackId);
+      });
+
+      // トリミングモーダル内イベント
+      trimCloseBtn.addEventListener('click', closeTrimModal);
+      trimModal.addEventListener('click', closeTrimModal);
+
+      trimStartSlider.addEventListener('input', () => {
+        editingTrimStart = parseFloat(trimStartSlider.value) || 0;
+        clampTrimValues('start');
+        renderTrimModalUI();
+      });
+      trimEndSlider.addEventListener('input', () => {
+        editingTrimEnd = parseFloat(trimEndSlider.value) || 0;
+        clampTrimValues('end');
+        renderTrimModalUI();
+      });
+
+      document.querySelectorAll('.trim-nudge-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.target;
+          const delta = parseFloat(btn.dataset.delta) || 0;
+          if (target === 'start') {
+            editingTrimStart += delta;
+            clampTrimValues('start');
+          } else {
+            editingTrimEnd += delta;
+            clampTrimValues('end');
+          }
+          renderTrimModalUI();
+        });
+      });
+
+      trimSetStartNowBtn.addEventListener('click', () => {
+        if (editingTrimTrackId !== playingTrackId) return;
+        editingTrimStart = Number.isFinite(mediaPlayer.currentTime) ? mediaPlayer.currentTime : 0;
+        clampTrimValues('start');
+        renderTrimModalUI();
+      });
+
+      trimSetEndNowBtn.addEventListener('click', () => {
+        if (editingTrimTrackId !== playingTrackId) return;
+        editingTrimEnd = Number.isFinite(mediaPlayer.currentTime) ? mediaPlayer.currentTime : editingTrimDur;
+        clampTrimValues('end');
+        renderTrimModalUI();
+      });
+
+      trimAuditionStartBtn.addEventListener('click', () => {
+        auditionTrimAt(editingTrimStart);
+      });
+
+      trimAuditionEndBtn.addEventListener('click', () => {
+        const previewStart = Math.max(editingTrimStart, editingTrimEnd - 3);
+        auditionTrimAt(previewStart);
+      });
+
+      trimResetBtn.addEventListener('click', () => {
+        editingTrimStart = 0;
+        editingTrimEnd = editingTrimDur;
+        renderTrimModalUI();
+      });
+
+      trimSaveBtn.addEventListener('click', saveTrimModal);
+
       videoModeToggle.addEventListener('click', () => {
         powerSavingMode = !powerSavingMode;
         saveSettings();
@@ -3453,28 +4104,36 @@
       mediaPlayer.addEventListener('loadedmetadata', () => {
         const dur = Number.isFinite(mediaPlayer.duration) ? mediaPlayer.duration : 0;
         totalTimeEl.textContent = formatTrackTime(dur);
+
+        const t = playingTrackId ? tracksMap.get(playingTrackId) : null;
+        if (t && dur > 0 && (!t.duration || t.duration === 0)) {
+          t.duration = dur;
+          dbSaveTracksMeta();
+          renderPlaylistHeader();
+          renderTrackList();
+        }
+
+        const r = getTrackTrimRange(t, dur);
+        let initialTarget = r.start;
         if (restoredSeekTime > 0 && dur > 0) {
-          const target = Math.min(restoredSeekTime, Math.max(0, dur - 0.5));
-          try { mediaPlayer.currentTime = target; } catch (_) {}
+          const clamped = Math.min(restoredSeekTime, Math.max(0, r.end - 0.5));
+          initialTarget = Math.max(r.start, clamped);
           restoredSeekTime = 0;
         }
+        if (initialTarget > 0 && dur > 0) {
+          try { mediaPlayer.currentTime = initialTarget; } catch (_) {}
+        }
+
         const pct = dur > 0 ? (mediaPlayer.currentTime / dur) * 100 : 0;
         seekBar.value = String(pct);
         setSeekFill(pct);
         currentTimeEl.textContent = formatTrackTime(mediaPlayer.currentTime);
-
-        if (playingTrackId && dur > 0) {
-          const t = tracksMap.get(playingTrackId);
-          if (t && (!t.duration || t.duration === 0)) {
-            t.duration = dur;
-            dbSaveTracksMeta();
-            renderPlaylistHeader();
-            renderTrackList();
-          }
-        }
+        syncTransportStates();
+        updateTrimPill();
       });
 
       mediaPlayer.addEventListener('timeupdate', () => {
+        checkTrimEndBoundary();
         if (isSeeking || !Number.isFinite(mediaPlayer.duration) || mediaPlayer.duration <= 0) return;
         const pct = (mediaPlayer.currentTime / mediaPlayer.duration) * 100;
         seekBar.value = String(pct);
@@ -3496,7 +4155,6 @@
         showToast('再生エラーが発生しました');
       });
 
-      // バックグラウンド移行・タブ終了時に最新状態を保存
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           saveSettings();
@@ -3515,14 +4173,12 @@
 
         await initDB();
 
-        // IndexedDB側の設定も復元（localStorageが空・消去された環境の補完）
         const dbAppState = await dbGetMeta('appState');
         if (dbAppState) {
           applySettingsObj(dbAppState);
           syncTransportStates();
         }
 
-        // 1. 軽量メタデータを優先復元
         const metaList = await dbGetMeta('tracksMeta');
         const validKeys = await dbGetAllTrackKeys();
         const keySet = Array.isArray(validKeys) ? new Set(validKeys) : null;
@@ -3538,12 +4194,13 @@
                 ext: rec.ext || 'MEDIA',
                 duration: rec.duration || 0,
                 thumbnail: rec.thumbnail || null,
+                trimStart: Number.isFinite(rec.trimStart) ? rec.trimStart : 0,
+                trimEnd: (rec.trimEnd !== null && Number.isFinite(rec.trimEnd)) ? rec.trimEnd : null,
               });
             }
           });
         }
 
-        // 2. 旧形式データ（tracksMetaがまだ無い場合）からの移行・補完
         if (tracksMap.size === 0) {
           const savedTracks = await dbGetAllTracks();
           savedTracks.forEach(rec => {
@@ -3556,6 +4213,8 @@
                 ext: rec.ext || 'MEDIA',
                 duration: rec.duration || 0,
                 thumbnail: rec.thumbnail || null,
+                trimStart: Number.isFinite(rec.trimStart) ? rec.trimStart : 0,
+                trimEnd: (rec.trimEnd !== null && Number.isFinite(rec.trimEnd)) ? rec.trimEnd : null,
               });
               if (rec.data) {
                 try {
@@ -3585,7 +4244,6 @@
         renderTrackList();
         renderPopover();
 
-        // 前回の曲または先頭曲を待機セット（自動再生なし）
         const activePl = getPlaylist(playingPlaylistId);
         if (activePl && activePl.trackIds.length > 0) {
           const targetTrackId = (playingTrackId && activePl.trackIds.includes(playingTrackId))
@@ -3595,6 +4253,7 @@
           await loadTrack(activePl.id, targetTrackId, false, initPos);
         } else {
           playingTrackId = null;
+          updateTrimPill();
         }
       }
 
