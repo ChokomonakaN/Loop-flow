@@ -1670,7 +1670,7 @@
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
           </svg>
-          <span id="speedLabel">1.0x</span>
+          <span id="speedLabel">1x</span>
         </button>
 
         <button id="timerPill" type="button" class="util-pill" title="スリープタイマー">
@@ -3163,7 +3163,7 @@
         }
 
         const spd = SPEEDS[speedIndex];
-        speedLabel.textContent = `${spd.toFixed(spd % 1 === 0 ? 1 : 2).replace(/0$/, '')}x`;
+        speedLabel.textContent = `${spd}x`;
         speedPill.classList.toggle('active', spd !== 1.0);
         mediaPlayer.playbackRate = spd;
       }
