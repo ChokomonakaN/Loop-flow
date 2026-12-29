@@ -1566,6 +1566,7 @@
       <!-- 16:9 メディアステージ -->
       <div class="media-stage">
         <video id="mediaPlayer" playsinline webkit-playsinline preload="metadata" class="hidden"></video>
+        <audio id="audioPlayer" preload="metadata"></audio>
 
         <!-- アンビエント／省電力ビュー -->
         <div id="ambientStage" class="ambient-stage">
@@ -1906,7 +1907,11 @@
       const appShell = document.getElementById('appShell');
       const dropOverlay = document.getElementById('dropOverlay');
       const fileInput = document.getElementById('fileInput');
-      const mediaPlayer = document.getElementById('mediaPlayer');
+      const videoPlayer = document.getElementById('mediaPlayer');
+      const audioPlayer = document.getElementById('audioPlayer');
+      let mediaPlayer = audioPlayer;
+      let audioFallbackTrackId = null;
+      let intendedPlaying = false;
 
       const ambientStage = document.getElementById('ambientStage');
       const ambientBgBlur = document.getElementById('ambientBgBlur');
@@ -2883,6 +2888,58 @@
       }
 
       // ===== 再生エンジン =====
+      function shouldUseVideoElement(track) {
+        return !!(track && track.isVideo && (!powerSavingMode || audioFallbackTrackId === track.id));
+      }
+
+      function detachMediaElement(el) {
+        if (!el) return;
+        try { el.pause(); } catch (_) {}
+        el.removeAttribute('src');
+        try { el.load(); } catch (_) {}
+      }
+
+      function switchMediaEngineForCurrentTrack(preservePlayingOverride = null) {
+        const track = playingTrackId ? tracksMap.get(playingTrackId) : null;
+        if (!track) {
+          updateVideoStageMode();
+          return;
+        }
+        const nextEl = shouldUseVideoElement(track) ? videoPlayer : audioPlayer;
+        if (nextEl === mediaPlayer) {
+          updateVideoStageMode();
+          return;
+        }
+
+        const prevEl = mediaPlayer;
+        const wasPlaying = (preservePlayingOverride !== null) ? preservePlayingOverride : !prevEl.paused;
+        const curTime = Number.isFinite(prevEl.currentTime) ? prevEl.currentTime : 0;
+        const curSrc = prevEl.currentSrc || prevEl.src || blobUrlCache.get(track.id) || '';
+
+        mediaPlayer = nextEl;
+        detachMediaElement(prevEl);
+        updateVideoStageMode();
+
+        const applySwitch = (url) => {
+          if (!url || playingTrackId !== track.id) return;
+          const r = getTrackTrimRange(track);
+          restoredSeekTime = curTime > 0 ? curTime : 0;
+          mediaPlayer.src = url;
+          mediaPlayer.playbackRate = SPEEDS[speedIndex];
+          mediaPlayer.loop = (loopMode === 'one' && !r.active);
+          mediaPlayer.load();
+          if (wasPlaying) {
+            playMedia();
+          }
+        };
+
+        if (curSrc) {
+          applySwitch(curSrc);
+        } else {
+          getOrCreateTrackUrl(track.id).then(applySwitch);
+        }
+      }
+
       async function loadTrack(playlistId, trackId, autoPlay = true, initialSeek = 0) {
         const pl = getPlaylist(playlistId);
         const track = tracksMap.get(trackId);
@@ -2896,9 +2953,18 @@
 
         playingPlaylistId = playlistId;
         playingTrackId = trackId;
+        audioFallbackTrackId = null;
+        intendedPlaying = !!autoPlay;
         restoredSeekTime = initialSeek > 0 ? initialSeek : 0;
         trimBoundaryLockUntil = 0;
         saveSettings();
+
+        const nextEl = shouldUseVideoElement(track) ? videoPlayer : audioPlayer;
+        if (nextEl !== mediaPlayer) {
+          const prevEl = mediaPlayer;
+          mediaPlayer = nextEl;
+          detachMediaElement(prevEl);
+        }
 
         const r = getTrackTrimRange(track);
         mediaPlayer.src = url;
@@ -2946,17 +3012,17 @@
         const track = playingTrackId ? tracksMap.get(playingTrackId) : null;
         if (!track || !track.isVideo) {
           videoModeToggle.classList.remove('visible');
-          mediaPlayer.classList.add('hidden');
+          videoPlayer.classList.add('hidden');
           ambientStage.classList.remove('hidden');
           return;
         }
         videoModeToggle.classList.add('visible');
         if (powerSavingMode) {
-          mediaPlayer.classList.add('hidden');
+          videoPlayer.classList.add('hidden');
           ambientStage.classList.remove('hidden');
           videoModeLabel.textContent = '動画表示';
         } else {
-          mediaPlayer.classList.remove('hidden');
+          videoPlayer.classList.remove('hidden');
           ambientStage.classList.add('hidden');
           videoModeLabel.textContent = '省電力 (音声のみ)';
         }
@@ -2972,8 +3038,9 @@
           }
           return;
         }
+        intendedPlaying = true;
         try {
-          if (!isTrimModalOpen) {
+          if (!isTrimModalOpen && restoredSeekTime <= 0) {
             const track = tracksMap.get(playingTrackId);
             const dur = Number.isFinite(mediaPlayer.duration) && mediaPlayer.duration > 0 ? mediaPlayer.duration : (track ? track.duration : 0);
             if (track && dur > 0) {
@@ -2984,6 +3051,10 @@
             }
           }
           await mediaPlayer.play();
+          const spd = SPEEDS[speedIndex];
+          if (mediaPlayer.playbackRate !== spd) {
+            mediaPlayer.playbackRate = spd;
+          }
           updatePlayUI(true);
         } catch (_) {
           updatePlayUI(false);
@@ -2991,6 +3062,7 @@
       }
 
       function pauseMedia() {
+        intendedPlaying = false;
         mediaPlayer.pause();
         updatePlayUI(false);
         saveSettings();
@@ -3035,14 +3107,17 @@
         if ('mediaSession' in navigator) {
           navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
         }
+        updateMediaSessionPositionState();
       }
 
       function resetPlayerState() {
         playingTrackId = null;
+        audioFallbackTrackId = null;
+        intendedPlaying = false;
         restoredSeekTime = 0;
-        mediaPlayer.pause();
-        mediaPlayer.removeAttribute('src');
-        mediaPlayer.load();
+        detachMediaElement(videoPlayer);
+        detachMediaElement(audioPlayer);
+        mediaPlayer = audioPlayer;
         currentTrackTitle.textContent = '再生中のトラックはありません';
         currentTrackSub.textContent = 'ファイルを追加して再生を開始';
         ambientEmpty.style.display = 'block';
@@ -3055,6 +3130,9 @@
         updateVideoStageMode();
         updateTrimPill();
         updatePlayUI(false);
+        if ('mediaSession' in navigator) {
+          try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
+        }
         saveSettings();
       }
 
@@ -3103,6 +3181,21 @@
         loadTrack(pl.id, pl.trackIds[prevIdx], true);
       }
 
+      function updateMediaSessionPositionState() {
+        if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+        const dur = mediaPlayer.duration;
+        if (!Number.isFinite(dur) || dur <= 0) return;
+        const pos = Number.isFinite(mediaPlayer.currentTime) ? Math.max(0, Math.min(dur, mediaPlayer.currentTime)) : 0;
+        const rate = (Number.isFinite(mediaPlayer.playbackRate) && mediaPlayer.playbackRate > 0) ? mediaPlayer.playbackRate : 1;
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: dur,
+            playbackRate: rate,
+            position: pos,
+          });
+        } catch (_) {}
+      }
+
       function updateMediaSession(track, playlistName) {
         if (!('mediaSession' in navigator) || !track) return;
         try {
@@ -3128,13 +3221,16 @@
           seekto: (d) => {
             if (typeof d.seekTime === 'number' && Number.isFinite(mediaPlayer.duration)) {
               mediaPlayer.currentTime = d.seekTime;
+              updateMediaSessionPositionState();
             }
           },
           seekbackward: (d) => {
             mediaPlayer.currentTime = Math.max(0, mediaPlayer.currentTime - (d.seekOffset || 10));
+            updateMediaSessionPositionState();
           },
           seekforward: (d) => {
             mediaPlayer.currentTime = Math.min(mediaPlayer.duration || 0, mediaPlayer.currentTime + (d.seekOffset || 10));
+            updateMediaSessionPositionState();
           },
         };
         Object.entries(actions).forEach(([k, fn]) => {
@@ -3166,6 +3262,7 @@
         speedLabel.textContent = `${spd}x`;
         speedPill.classList.toggle('active', spd !== 1.0);
         mediaPlayer.playbackRate = spd;
+        updateMediaSessionPositionState();
       }
 
       function ensureDefaultPlaylist() {
@@ -4255,7 +4352,7 @@
       videoModeToggle.addEventListener('click', () => {
         powerSavingMode = !powerSavingMode;
         saveSettings();
-        updateVideoStageMode();
+        switchMediaEngineForCurrentTrack();
       });
 
       seekBar.addEventListener('input', () => {
@@ -4269,6 +4366,7 @@
       seekBar.addEventListener('change', () => {
         if (Number.isFinite(mediaPlayer.duration)) {
           mediaPlayer.currentTime = (parseFloat(seekBar.value) / 100) * mediaPlayer.duration;
+          updateMediaSessionPositionState();
           saveSettings();
         }
         isSeeking = false;
@@ -4393,82 +4491,122 @@
       trackActionCloseBtn.addEventListener('click', () => trackActionModal.classList.remove('open'));
       trackActionModal.addEventListener('click', () => trackActionModal.classList.remove('open'));
 
-      mediaPlayer.addEventListener('loadedmetadata', () => {
-        const dur = Number.isFinite(mediaPlayer.duration) ? mediaPlayer.duration : 0;
-        totalTimeEl.textContent = formatTrackTime(dur);
+      [videoPlayer, audioPlayer].forEach((el) => {
+        el.addEventListener('loadedmetadata', () => {
+          if (el !== mediaPlayer) return;
+          const dur = Number.isFinite(mediaPlayer.duration) ? mediaPlayer.duration : 0;
+          totalTimeEl.textContent = formatTrackTime(dur);
 
-        const t = playingTrackId ? tracksMap.get(playingTrackId) : null;
-        if (t && dur > 0 && (!t.duration || t.duration === 0)) {
-          t.duration = dur;
-          dbSaveTracksMeta();
-          renderPlaylistHeader();
-          renderTrackList();
-        }
-
-        const r = getTrackTrimRange(t, dur);
-        let initialTarget = r.start;
-        if (restoredSeekTime > 0 && dur > 0) {
-          if (isTrimModalOpen) {
-            initialTarget = Math.min(restoredSeekTime, Math.max(0, dur - 0.1));
-          } else {
-            const clamped = Math.min(restoredSeekTime, Math.max(0, r.end - 0.5));
-            initialTarget = Math.max(r.start, clamped);
+          const t = playingTrackId ? tracksMap.get(playingTrackId) : null;
+          if (t && dur > 0 && (!t.duration || t.duration === 0)) {
+            t.duration = dur;
+            dbSaveTracksMeta();
+            renderPlaylistHeader();
+            renderTrackList();
           }
-          restoredSeekTime = 0;
-        } else if (isTrimModalOpen) {
-          initialTarget = 0;
-        }
-        if (initialTarget > 0 && dur > 0) {
-          try { mediaPlayer.currentTime = initialTarget; } catch (_) {}
-        }
 
-        const pct = dur > 0 ? (mediaPlayer.currentTime / dur) * 100 : 0;
-        seekBar.value = String(pct);
-        setSeekFill(pct);
-        currentTimeEl.textContent = formatTrackTime(mediaPlayer.currentTime);
-        syncTransportStates();
-        updateTrimPill();
-        if (isTrimModalOpen) {
-          syncTrimPlayheadUI();
-        }
-      });
+          const r = getTrackTrimRange(t, dur);
+          let initialTarget = r.start;
+          if (restoredSeekTime > 0 && dur > 0) {
+            if (isTrimModalOpen) {
+              initialTarget = Math.min(restoredSeekTime, Math.max(0, dur - 0.1));
+            } else {
+              const clamped = Math.min(restoredSeekTime, Math.max(0, r.end - 0.5));
+              initialTarget = Math.max(r.start, clamped);
+            }
+            restoredSeekTime = 0;
+          } else if (isTrimModalOpen) {
+            initialTarget = 0;
+          }
+          if (initialTarget > 0 && dur > 0) {
+            try { mediaPlayer.currentTime = initialTarget; } catch (_) {}
+          }
 
-      mediaPlayer.addEventListener('timeupdate', () => {
-        checkTrimEndBoundary();
-        if (isTrimModalOpen && !isTrimSeeking) {
-          syncTrimPlayheadUI();
-        }
-        if (isSeeking || !Number.isFinite(mediaPlayer.duration) || mediaPlayer.duration <= 0) return;
-        const pct = (mediaPlayer.currentTime / mediaPlayer.duration) * 100;
-        seekBar.value = String(pct);
-        setSeekFill(pct);
-        currentTimeEl.textContent = formatTrackTime(mediaPlayer.currentTime);
+          const pct = dur > 0 ? (mediaPlayer.currentTime / dur) * 100 : 0;
+          seekBar.value = String(pct);
+          setSeekFill(pct);
+          currentTimeEl.textContent = formatTrackTime(mediaPlayer.currentTime);
+          syncTransportStates();
+          updateTrimPill();
+          if (isTrimModalOpen) {
+            syncTrimPlayheadUI();
+          }
+        });
 
-        const now = Date.now();
-        if (now - lastSavedPosTime > 5000) {
-          lastSavedPosTime = now;
-          saveSettings();
-        }
-      });
+        el.addEventListener('timeupdate', () => {
+          if (el !== mediaPlayer) return;
+          checkTrimEndBoundary();
+          if (isTrimModalOpen && !isTrimSeeking) {
+            syncTrimPlayheadUI();
+          }
+          if (isSeeking || !Number.isFinite(mediaPlayer.duration) || mediaPlayer.duration <= 0) return;
+          const pct = (mediaPlayer.currentTime / mediaPlayer.duration) * 100;
+          seekBar.value = String(pct);
+          setSeekFill(pct);
+          currentTimeEl.textContent = formatTrackTime(mediaPlayer.currentTime);
 
-      mediaPlayer.addEventListener('play', () => updatePlayUI(true));
-      mediaPlayer.addEventListener('pause', () => updatePlayUI(false));
-      mediaPlayer.addEventListener('ended', () => {
-        if (isTrimModalOpen) {
-          trimPreviewStopAt = null;
+          const now = Date.now();
+          if (now - lastSavedPosTime > 5000) {
+            lastSavedPosTime = now;
+            saveSettings();
+          }
+        });
+
+        el.addEventListener('play', () => {
+          if (el !== mediaPlayer) return;
+          const spd = SPEEDS[speedIndex];
+          if (mediaPlayer.playbackRate !== spd) {
+            mediaPlayer.playbackRate = spd;
+          }
+          updatePlayUI(true);
+        });
+        el.addEventListener('pause', () => {
+          if (el !== mediaPlayer) return;
           updatePlayUI(false);
-          return;
-        }
-        playNext(true);
-      });
-      mediaPlayer.addEventListener('error', () => {
-        updatePlayUI(false);
-        showToast('再生エラーが発生しました');
+        });
+        el.addEventListener('seeked', () => {
+          if (el !== mediaPlayer) return;
+          updateMediaSessionPositionState();
+        });
+        el.addEventListener('ratechange', () => {
+          if (el !== mediaPlayer) return;
+          updateMediaSessionPositionState();
+        });
+        el.addEventListener('ended', () => {
+          if (el !== mediaPlayer) return;
+          if (isTrimModalOpen) {
+            trimPreviewStopAt = null;
+            updatePlayUI(false);
+            return;
+          }
+          playNext(true);
+        });
+        el.addEventListener('error', () => {
+          if (el !== mediaPlayer) return;
+          const track = playingTrackId ? tracksMap.get(playingTrackId) : null;
+          if (el === audioPlayer && track && track.isVideo && audioFallbackTrackId !== track.id) {
+            audioFallbackTrackId = track.id;
+            switchMediaEngineForCurrentTrack(intendedPlaying);
+            return;
+          }
+          updatePlayUI(false);
+          showToast('再生エラーが発生しました');
+        });
       });
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           saveSettings();
+        } else if (document.visibilityState === 'visible') {
+          if (playingTrackId && Number.isFinite(mediaPlayer.duration) && mediaPlayer.duration > 0) {
+            if (!isSeeking) {
+              const pct = (mediaPlayer.currentTime / mediaPlayer.duration) * 100;
+              seekBar.value = String(pct);
+              setSeekFill(pct);
+              currentTimeEl.textContent = formatTrackTime(mediaPlayer.currentTime);
+            }
+            updatePlayUI(!mediaPlayer.paused);
+          }
         }
       });
       window.addEventListener('pagehide', saveSettings);
